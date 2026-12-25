@@ -3,6 +3,7 @@ using MrDeX.Core.Adb;
 using MrDeX.Core.Common;
 using MrDeX.Core.Companion;
 using MrDeX.Core.Diagnostics;
+using MrDeX.Core.Protocol;
 using MrDeX.Core.Security;
 using MrDeX.Core.Session;
 
@@ -489,7 +490,7 @@ public sealed class PhoneSession : ObservableObject
                     if (!cts.IsCancellationRequested)
                     {
                         Status = status;
-                        LatencyMs = connection.Client.LastLatencyMs;
+                        LatencyMs = (long)Math.Round(connection.Client.LastLatencyMs ?? 0);
                     }
 
                     await Task.Delay(TimeSpan.FromSeconds(5), cts.Token);

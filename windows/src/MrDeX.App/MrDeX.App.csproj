@@ -17,6 +17,8 @@
     <!-- Both WPF and Windows Forms define Application, MessageBox, Clipboard ...; only WPF's are used unqualified. -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <!-- The WPF SDK drops this implicit using; the code uses File, Path, Directory, IOException. -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
