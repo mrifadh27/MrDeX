@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MrDeX</string>
+    <string name="notif_channel_session">Companion service</string>
+    <string name="notif_channel_session_desc">Shows while MrDeX is accepting connections from a paired computer.</string>
+    <string name="notif_title_idle">MrDeX is ready</string>
+    <string name="notif_title_active">Computer connected</string>
+    <string name="notif_text_idle">Waiting for your paired computer. Tap to open.</string>
+    <string name="notif_action_stop">Disconnect and stop</string>
+</resources>

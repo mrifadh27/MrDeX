@@ -1,0 +1,14 @@
+{
+  "name": "scrcpy",
+  "version": "5.1",
+  "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-win64-v5.1.zip",
+  "sha256": "",
+  "license": "Apache-2.0",
+  "upstream": "https://github.com/Genymobile/scrcpy",
+  "notes": [
+    "sha256 is intentionally empty: it could not be obtained or verified in the environment where this repository was prepared.",
+    "A maintainer fills it in by running scripts/fetch-scrcpy.ps1 -ComputeHash, then comparing the printed value with the checksum published on the upstream release page for this exact file. Until then the fetch script refuses to bundle anything (it fails closed).",
+    "The archive contains scrcpy, the scrcpy-server that is pushed to the phone, adb from Google's Android SDK Platform-Tools, FFmpeg and SDL libraries. docs/COMPATIBILITY.md and THIRD_PARTY_NOTICES.md describe their licences.",
+    "To upgrade: change version and url, clear sha256, repeat the steps above, run the test suite and the manual checklist in tests/MANUAL_TEST_CHECKLIST.md on a real phone."
+  ]
+}

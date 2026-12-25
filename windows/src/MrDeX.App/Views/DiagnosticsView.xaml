@@ -1,0 +1,74 @@
+<UserControl x:Class="MrDeX.App.Views.DiagnosticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="Diagnostics" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Checks" Style="{StaticResource Heading}"/>
+                <Button Content="Run checks" Style="{StaticResource AccentButton}" Command="{Binding RunChecksCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                <TextBlock Text="{Binding CheckStatus}" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,4,0,6"
+                           Visibility="{Binding CheckStatus, Converter={StaticResource Show}}"/>
+                <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource StatusGlyph}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Explain a problem" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,6" Text="Paste an error message, or let MrDeX look through the recent warnings and errors in the log."/>
+                <TextBox Text="{Binding PastedText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="140"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Error text to explain"/>
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="Explain the pasted text" Command="{Binding ExplainPastedCommand}"/>
+                    <Button Content="Explain recent log problems" Command="{Binding ExplainLogCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Hints}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding HasHints, Converter={StaticResource Show}}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Log" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,6" Text="Serial numbers, addresses, file names and keystrokes are not written to the log."/>
+                <ListBox x:Name="LogList" ItemsSource="{Binding Lines}" Height="260" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         VirtualizingPanel.IsVirtualizing="True" AutomationProperties.Name="Log">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Padding" Value="4,1"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource Text}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="Copy log" Command="{Binding CopyLogCommand}"/>
+                    <Button Content="Copy report for a bug report" Command="{Binding CopyReportCommand}"/>
+                    <Button Content="Open log folder" Command="{Binding OpenLogsCommand}"/>
+                    <Button Content="Clear this view" Command="{Binding ClearViewCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

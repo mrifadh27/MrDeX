@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MrDeX.Core</RootNamespace>
+    <AssemblyName>MrDeX.Core</AssemblyName>
+    <!-- DPAPI is called through crypt32.dll P/Invoke; no NuGet dependency. -->
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MrDeX.Core.Tests" />
+  </ItemGroup>
+</Project>

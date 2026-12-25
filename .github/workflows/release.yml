@@ -1,0 +1,295 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds every release artifact and publishes a GitHub release.
+# Running the workflow by hand (workflow_dispatch) is a dry run: it builds and uploads workflow artifacts but never publishes.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for the dry run, without the leading v (for example 1.0.0-rc.1)'
+        required: true
+        default: '0.0.0-dryrun.1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  prepare:
+    name: Work out the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      version_code: ${{ steps.v.outputs.version_code }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - id: v
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          if os.environ["REF_TYPE"] == "tag":
+              raw, publish = os.environ["REF_NAME"], "true"
+              if not raw.startswith("v"):
+                  sys.exit("Release tags must look like v1.2.3")
+              raw = raw[1:]
+          else:
+              raw, publish = os.environ.get("INPUT_VERSION", ""), "false"
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?", raw)
+          if not m:
+              sys.exit(f"Not a usable version: {raw!r} (expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-prerelease)")
+          major, minor, patch = (int(m.group(i)) for i in (1, 2, 3))
+          if major > 2000 or minor > 99 or patch > 99:
+              sys.exit("Version out of range for the Android versionCode scheme (major<=2000, minor<=99, patch<=99)")
+          # versionCode must grow with every release, and a final release must outrank its own pre-releases:
+          # final = base + 99, pre-release = base + (last number in the pre-release label, at most 98).
+          pre = m.group(4)
+          if pre is None:
+              slot = 99
+          else:
+              numbers = re.findall(r"\d+", pre)
+              slot = min(int(numbers[-1]), 98) if numbers else 0
+          code = major * 1_000_000 + minor * 10_000 + patch * 100 + slot
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={raw}\nversion_code={code}\npublish={publish}\n")
+          print(f"version {raw}, versionCode {code}, publish={publish}")
+          PY
+
+  android:
+    name: Android APK
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+
+      - name: Protocol test vectors are current
+        run: python3 shared/protocol/gen_vectors.py --check
+
+      # The signing key lives only in repository secrets. It is written to the runner's temp folder, never to the workspace,
+      # and removed again at the end. Without the secret the release APK stays unsigned and is labelled as such.
+      - name: Decode the signing key (only if the secret exists)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.MRDEX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            umask 077
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/mrdex-release.jks"
+            echo "MRDEX_KEYSTORE_FILE=$RUNNER_TEMP/mrdex-release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::MRDEX_KEYSTORE_BASE64 is not set. The release APK will be UNSIGNED and cannot be installed until it is signed."
+          fi
+
+      - name: Make the wrapper executable
+        working-directory: android
+        run: chmod +x ./gradlew
+
+      - name: Lint and unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon lintRelease testDebugUnitTest -Pmrdex.versionName="${{ needs.prepare.outputs.version }}" -Pmrdex.versionCode="${{ needs.prepare.outputs.version_code }}"
+
+      - name: Build the release APK
+        working-directory: android
+        env:
+          MRDEX_KEYSTORE_PASSWORD: ${{ secrets.MRDEX_KEYSTORE_PASSWORD }}
+          MRDEX_KEY_ALIAS: ${{ secrets.MRDEX_KEY_ALIAS }}
+          MRDEX_KEY_PASSWORD: ${{ secrets.MRDEX_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease -Pmrdex.versionName="${{ needs.prepare.outputs.version }}" -Pmrdex.versionCode="${{ needs.prepare.outputs.version_code }}"
+
+      - name: Build the debug APK (only when the release APK is unsigned, so there is something installable for testing)
+        if: steps.signing.outputs.signed != 'true'
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug -Pmrdex.versionName="${{ needs.prepare.outputs.version }}" -Pmrdex.versionCode="${{ needs.prepare.outputs.version_code }}"
+
+      - name: Name and verify the APKs
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          release_dir=android/app/build/outputs/apk/release
+          if [ "$SIGNED" = "true" ]; then
+            cp "$release_dir/app-release.apk" "out/MrDeX-Android-v${VERSION}.apk"
+            apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+            "$apksigner" verify --verbose --print-certs "out/MrDeX-Android-v${VERSION}.apk"
+          else
+            cp "$release_dir/app-release-unsigned.apk" "out/MrDeX-Android-v${VERSION}-unsigned.apk"
+            cp android/app/build/outputs/apk/debug/app-debug.apk "out/MrDeX-Android-v${VERSION}-debug.apk"
+          fi
+          ls -l out
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mrdex-release.jks"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows installer and portable ZIP
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test windows/MrDeX.sln -c Release
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Fails closed when streaming/scrcpy.lock.json has no SHA-256 or the download does not match it.
+      - name: Package (self-contained app, scrcpy, portable ZIP, installer)
+        shell: pwsh
+        run: ./scripts/publish-windows.ps1 -Version "${{ needs.prepare.outputs.version }}"
+
+      - name: Check that all expected files exist
+        shell: pwsh
+        run: |
+          $version = '${{ needs.prepare.outputs.version }}'
+          foreach ($name in "MrDeX-Windows-Setup-v$version.exe", "MrDeX-Windows-Portable-v$version.zip") {
+              if (-not (Test-Path "dist/$name")) { throw "Missing $name" }
+          }
+          Get-ChildItem dist -File | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-release
+          path: |
+            dist/MrDeX-Windows-Setup-v*.exe
+            dist/MrDeX-Windows-Portable-v*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  sbom:
+    name: Software bill of materials
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: MrDeX-v${{ needs.prepare.outputs.version }}.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: MrDeX-v${{ needs.prepare.outputs.version }}.spdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish the GitHub release
+    needs: [prepare, android, windows, sbom]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: parts
+          merge-multiple: true
+
+      - name: Checksums and release notes
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SIGNED: ${{ needs.android.outputs.signed }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cp parts/* release/
+          # Written outside release/ first, so the checksum file can never list itself.
+          (cd release && sha256sum -- * | sort -k2 > ../SHA256SUMS.txt)
+          mv SHA256SUMS.txt release/SHA256SUMS.txt
+          cat release/SHA256SUMS.txt
+          {
+            echo "MrDeX ${VERSION}"
+            echo
+            echo "## Files"
+            echo
+            echo "- **MrDeX-Windows-Setup-v${VERSION}.exe**: per-user installer, no administrator rights needed."
+            echo "- **MrDeX-Windows-Portable-v${VERSION}.zip**: unzip and run; keeps its data next to the program."
+            if [ "$SIGNED" = "true" ]; then
+              echo "- **MrDeX-Android-v${VERSION}.apk**: the phone companion, signed with the project key."
+            else
+              echo "- **MrDeX-Android-v${VERSION}-unsigned.apk**: UNSIGNED release build. Android will not install it until it is signed."
+              echo "- **MrDeX-Android-v${VERSION}-debug.apk**: debug-signed build for testing."
+            fi
+            echo "- **MrDeX-v${VERSION}.spdx.json**: software bill of materials (SPDX)."
+            echo "- **SHA256SUMS.txt**: SHA-256 of every file above. Compare before installing."
+            echo
+            echo "## Read this first"
+            echo
+            echo "- The Windows files are **not code-signed**, so Windows SmartScreen will warn you. See docs/INSTALL.md."
+            echo "- Compatibility has not been confirmed on physical devices by the project. See docs/COMPATIBILITY.md and docs/TEST_REPORT.md for what was and was not tested."
+            echo "- MrDeX is independent software. It is not made by or affiliated with Samsung; DeX is a Samsung trademark."
+          } > notes.md
+
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: MrDeX ${{ needs.prepare.outputs.version }}
+          body_path: notes.md
+          generate_release_notes: true
+          append_body: true
+          files: release/*
+          fail_on_unmatched_files: true
+          # A pre-release label, or an unsigned APK, keeps the release from being offered as the latest stable one.
+          prerelease: ${{ contains(needs.prepare.outputs.version, '-') || needs.android.outputs.signed != 'true' }}

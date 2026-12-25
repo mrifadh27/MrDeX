@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      androidx-and-compose:
+        patterns: ['androidx.*', 'org.jetbrains.compose*']
+      kotlin:
+        patterns: ['org.jetbrains.kotlin*', 'org.jetbrains.kotlinx*', 'com.google.devtools.ksp*']
+
+  - package-ecosystem: nuget
+    directory: /windows
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Dependabot keeps SHA-pinned actions pinned and updates the "# vX.Y.Z" comment next to the SHA.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

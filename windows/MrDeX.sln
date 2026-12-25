@@ -1,0 +1,34 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MrDeX.Core", "src\MrDeX.Core\MrDeX.Core.csproj", "{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MrDeX.App", "src\MrDeX.App\MrDeX.App.csproj", "{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MrDeX.Core.Tests", "tests\MrDeX.Core.Tests\MrDeX.Core.Tests.csproj", "{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E03}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E2D1B1A-5C0F-4F0B-9E8D-1A3B5C7D9E03}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

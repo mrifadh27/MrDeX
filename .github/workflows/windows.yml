@@ -1,0 +1,154 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'installer/**'
+      - 'streaming/**'
+      - 'assets/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths:
+      - 'windows/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'installer/**'
+      - 'streaming/**'
+      - 'assets/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  build-test:
+    name: Build, test, package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('windows/**/*.csproj', 'windows/Directory.Build.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      # PowerShell cannot be parsed anywhere else in this project's toolchain, so the runner does it.
+      - name: Parse the PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($file in Get-ChildItem -Path scripts -Filter *.ps1) {
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+              if ($errors.Count -gt 0) {
+                  $failed = $true
+                  $errors | ForEach-Object { Write-Host "::error file=scripts/$($file.Name),line=$($_.Extent.StartLineNumber)::$($_.Message)" }
+              }
+              else { Write-Host "OK  $($file.Name)" }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Restore
+        run: dotnet restore windows/MrDeX.sln
+
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet build windows/MrDeX.sln -c Release --no-restore -v minimal "-flp:logfile=build.log;verbosity=normal"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Warnings do not fail the build (see docs/ARCHITECTURE.md, "Quality gates") but they are always listed.
+      - name: List compiler and analyzer warnings
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path build.log)) { exit 0 }
+          $warnings = Select-String -Path build.log -Pattern ': warning ' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique
+          $lines = @('## Windows build warnings', '', "Unique warnings: **$($warnings.Count)**", '')
+          if ($warnings.Count -gt 0) { $lines += '```'; $lines += $warnings | Select-Object -First 200; $lines += '```' }
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          foreach ($w in ($warnings | Select-Object -First 50)) { Write-Host "::warning::$w" }
+
+      - name: Test
+        run: dotnet test windows/MrDeX.sln -c Release --no-build --logger "trx;LogFileName=mrdex.trx" --results-directory TestResults
+
+      - name: Is the scrcpy checksum filled in?
+        id: scrcpy
+        shell: pwsh
+        run: |
+          $lock = Get-Content streaming/scrcpy.lock.json -Raw | ConvertFrom-Json
+          $present = -not [string]::IsNullOrWhiteSpace($lock.sha256)
+          "present=$($present.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if (-not $present) {
+              "::notice::streaming/scrcpy.lock.json has no sha256 yet, so this build is packaged WITHOUT scrcpy. See docs/INSTALL.md (maintainers)."
+          }
+
+      - name: Package without scrcpy (checksum not filled in yet)
+        if: steps.scrcpy.outputs.present != 'true'
+        shell: pwsh
+        run: ./scripts/publish-windows.ps1 -Version "1.0.0-ci.${{ github.run_number }}" -SkipScrcpy -SkipInstaller
+
+      - name: Install Inno Setup
+        if: steps.scrcpy.outputs.present == 'true'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package with scrcpy and build the installer
+        if: steps.scrcpy.outputs.present == 'true'
+        shell: pwsh
+        run: ./scripts/publish-windows.ps1 -Version "1.0.0-ci.${{ github.run_number }}"
+
+      - name: Checksums of the CI packages
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | ForEach-Object {
+              "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-test-results
+          path: |
+            TestResults/
+            build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload CI packages (unsigned)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MrDeX-Windows-CI-unsigned
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

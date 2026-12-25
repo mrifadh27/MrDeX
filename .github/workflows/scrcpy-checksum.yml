@@ -1,0 +1,28 @@
+name: scrcpy checksum helper
+
+# Maintainer tool. streaming/scrcpy.lock.json ships WITHOUT a SHA-256 because the archive could not be hashed where the repository
+# was prepared. Run this workflow, compare the printed value with the checksum on the upstream release page for the same file,
+# then write it into the lock file in a reviewed commit. Nothing is committed automatically.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compute:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the pinned archive and print its SHA-256
+        shell: pwsh
+        run: |
+          $out = (./scripts/fetch-scrcpy.ps1 -ComputeHash | Out-String).Trim()
+          Write-Host $out
+          $fence = '```'
+          @('## scrcpy archive checksum', '', $fence, $out, $fence, '',
+            'Compare with the checksum on the upstream release page before committing it to streaming/scrcpy.lock.json.') |
+              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

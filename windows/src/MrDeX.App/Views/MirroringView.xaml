@@ -1,0 +1,95 @@
+<UserControl x:Class="MrDeX.App.Views.MirroringView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="Screen Mirroring" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding StateText}" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,6,0,0"
+                           Visibility="{Binding Message, Converter={StaticResource Show}}"/>
+                <WrapPanel Margin="0,12,0,0">
+                    <Button Content="Start mirroring" Style="{StaticResource AccentButton}" Command="{Binding StartCommand}"/>
+                    <Button Content="Stop" Command="{Binding StopCommand}"/>
+                    <Button Content="Screenshot" Command="{Binding ScreenshotCommand}"/>
+                    <Button Content="{Binding RecordLabel}" Command="{Binding RecordCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding LastScreenshotText}" Style="{StaticResource Muted}" Margin="0,6,0,0"
+                           Visibility="{Binding LastScreenshotText, Converter={StaticResource Show}}"/>
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Content="Show screenshot in folder" Command="{Binding ShowScreenshotCommand}" Style="{StaticResource FlatButton}"/>
+                    <Button Content="Open recordings folder" Command="{Binding OpenRecordingsCommand}" Style="{StaticResource FlatButton}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding RecordingText}" Style="{StaticResource Muted}"
+                           Visibility="{Binding RecordingText, Converter={StaticResource Show}}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Quality" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8"
+                           Text="The phone encodes the video, so the computer only decodes it. Changes apply the next time mirroring starts."/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="320"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Quality preset" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Column="1" Margin="0,4" ItemsSource="{Binding PresetChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Preset}" AutomationProperties.Name="Quality preset"/>
+                    <TextBlock Grid.Row="1" Text="Video codec" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,4" ItemsSource="{Binding Codecs}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Codec}" AutomationProperties.Name="Video codec"/>
+                    <TextBlock Grid.Row="2" Text="Keyboard" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,4" ItemsSource="{Binding InputModes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Keyboard}" AutomationProperties.Name="Keyboard mode"/>
+                    <TextBlock Grid.Row="3" Text="Mouse" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,4" ItemsSource="{Binding InputModes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Mouse}" AutomationProperties.Name="Mouse mode"/>
+                </Grid>
+                <TextBlock Text="{Binding RequestedText}" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+
+                <CheckBox Content="Forward the phone's audio to this computer (Android 11 or newer)" IsChecked="{Binding Audio}" Margin="0,10,0,0"/>
+                <CheckBox Content="Keep the phone awake while mirroring (works over USB; has no effect over Wi-Fi)" IsChecked="{Binding StayAwake}"/>
+                <CheckBox Content="Keep the mirror window on top" IsChecked="{Binding AlwaysOnTop}"/>
+                <CheckBox Content="Share the clipboard between phone and computer (off by default; text only)" IsChecked="{Binding ClipboardSync}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="In effect right now" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding EffectiveText}" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding NotesText}" Style="{StaticResource Warn}" Margin="0,6,0,0"
+                           Visibility="{Binding NotesText, Converter={StaticResource Show}}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                           Text="If the phone cannot deliver a setting, MrDeX lowers it and says so here. A setting is only shown as active when it is."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Phone screen" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
+                           Text="Turn the phone's own display off while mirroring continues, to save battery or for privacy. This switches the display off only: it does not lock the phone, and MrDeX never enters or bypasses a PIN, pattern or fingerprint. If the phone has a lock, it asks for it when the screen is woken. MrDeX turns the display back on when you press the button, stop mirroring, exit, or when the battery or temperature gets unsafe. If the cable is pulled or the connection drops while the screen is off, MrDeX turns it on again as soon as the phone is reconnected."/>
+                <WrapPanel>
+                    <Button Content="Turn phone screen off" Command="{Binding ScreenOffCommand}"/>
+                    <Button Content="Turn phone screen on" Style="{StaticResource AccentButton}" Command="{Binding ScreenOnCommand}"/>
+                    <Button Content="Check screen state" Command="{Binding CheckScreenCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding ScreenStateText}" Style="{StaticResource Body}" Margin="0,8,0,0"
+                           Visibility="{Binding ScreenStateText, Converter={StaticResource Show}}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"
+                           Text="Protected content (banking apps, some video apps, the lock screen) is hidden by Android on purpose and stays hidden in the mirror."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,168 @@
+<UserControl x:Class="MrDeX.App.Views.ConnectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="Connect Device" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <!-- Tools -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Tools" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding AdbText}" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding ScrcpyText}" Style="{StaticResource Body}"/>
+                <WrapPanel Margin="0,10,0,0">
+                    <Button Content="Refresh devices" Command="{Binding RefreshCommand}"/>
+                    <Button Content="Restart adb" Command="{Binding RestartAdbCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Phones adb can see -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Phones" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8"
+                           Text="Connect the phone with a USB cable (USB debugging on) or use wireless debugging below. Everything stays on your local network or cable."/>
+                <TextBlock Style="{StaticResource Warn}" Text="No phone found yet. Plug one in and allow USB debugging on its screen, or connect over Wi-Fi."
+                           Visibility="{Binding NoDevices, Converter={StaticResource Show}}"/>
+                <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice, Mode=TwoWay}" MaxHeight="220"
+                         Visibility="{Binding NoDevices, Converter={StaticResource Show}, ConverterParameter=invert}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <WrapPanel Margin="0,10,0,0">
+                    <Button Content="Use this phone" Style="{StaticResource AccentButton}" Command="{Binding UseDeviceCommand}"/>
+                    <Button Content="Disconnect" Command="{Binding DisconnectDeviceCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding SessionMessage}" Style="{StaticResource Body}" Margin="0,10,0,0"
+                           Visibility="{Binding SessionMessage, Converter={StaticResource Show}}"/>
+                <TextBlock Text="{Binding SessionProblem}" Style="{StaticResource Warn}" Margin="0,4,0,0"
+                           Visibility="{Binding SessionProblem, Converter={StaticResource Show}}"/>
+                <TextBlock Text="{Binding MonitorError}" Style="{StaticResource Bad}" Margin="0,4,0,0"
+                           Visibility="{Binding MonitorError, Converter={StaticResource Show}}"/>
+                <Border Style="{StaticResource Card}" Background="{DynamicResource SurfaceAlt}" Margin="0,10,0,0" Padding="12,8"
+                        Visibility="{Binding HasHints, Converter={StaticResource Show}}">
+                    <StackPanel>
+                        <TextBlock Text="What to try" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Hints}" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Companion app -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="MrDeX app on the phone" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8"
+                           Text="The MrDeX phone app provides the app list and the file manager. It talks to this computer over an encrypted channel that both sides authenticate; the first time, you compare a six-digit code on both screens."/>
+                <TextBlock Text="{Binding IdentityProblem}" Style="{StaticResource Bad}" Margin="0,0,0,8"
+                           Visibility="{Binding IdentityProblem, Converter={StaticResource Show}}"/>
+                <WrapPanel>
+                    <Button Content="Connect" Style="{StaticResource AccentButton}" Command="{Binding ConnectAppCommand}"/>
+                    <Button Content="Disconnect" Command="{Binding DisconnectAppCommand}"/>
+                    <Button Content="Pair this computer with the phone…" Command="{Binding PairAppCommand}"/>
+                </WrapPanel>
+
+                <Border Style="{StaticResource Card}" Background="{DynamicResource SurfaceAlt}" Margin="0,10,0,0"
+                        Visibility="{Binding PairingStatus, Converter={StaticResource Show}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding PairingStatus}" Style="{StaticResource Body}"/>
+                        <StackPanel Visibility="{Binding AwaitingConfirmation, Converter={StaticResource Show}}" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding PairingCode}" FontSize="36" FontWeight="Bold" FontFamily="Consolas"
+                                       Foreground="{DynamicResource Accent}" AutomationProperties.Name="Pairing code"/>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Yes, the codes are identical" Style="{StaticResource AccentButton}" Command="{Binding CodeMatchesCommand}"/>
+                                <Button Content="No, they differ" Style="{StaticResource DangerButton}" Command="{Binding CodeDiffersCommand}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <Button Content="Cancel pairing" Command="{Binding CancelPairingCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Visibility="{Binding IsPairing, Converter={StaticResource Show}}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Wireless debugging -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Wireless debugging (Wi-Fi)" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10"
+                           Text="Android 11 or newer. Turn on Developer options → Wireless debugging on the phone; the phone and this computer must be on the same Wi-Fi network. MrDeX never opens adb to the internet."/>
+
+                <TextBlock Text="Pair with a QR code" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Content="Show QR code" Command="{Binding StartQrCommand}"/>
+                    <Button Content="Cancel" Command="{Binding CancelQrCommand}"/>
+                </WrapPanel>
+                <Image Source="{Binding QrImage}" Width="220" Height="220" HorizontalAlignment="Left" Margin="0,8,0,0"
+                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                       Visibility="{Binding QrImage, Converter={StaticResource Show}}" AutomationProperties.Name="Pairing QR code"/>
+                <TextBlock Text="{Binding QrStatus}" Style="{StaticResource Body}" Margin="0,6,0,0"
+                           Visibility="{Binding QrStatus, Converter={StaticResource Show}}"/>
+
+                <TextBlock Text="Pair with a six-digit code" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                <TextBlock Style="{StaticResource Muted}" Text="On the phone choose “Pair device with pairing code”, then enter what it shows."/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding PairHost, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" AutomationProperties.Name="Pairing address"
+                             ToolTip="Address and port shown in the pairing dialog, for example 192.168.1.20:41234"/>
+                    <TextBox Grid.Column="1" Text="{Binding PairPassword, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" Margin="0,0,8,0"
+                             AutomationProperties.Name="Pairing code" ToolTip="Six-digit pairing code"/>
+                    <Button Grid.Column="2" Content="Pair" Command="{Binding PairWithCodeCommand}" Margin="0"/>
+                </Grid>
+
+                <TextBlock Text="Connect to an address" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Enter the “IP address &amp; Port” from the Wireless debugging screen (this port differs from the pairing port)."/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding ConnectAddress, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" AutomationProperties.Name="Connection address"/>
+                    <Button Grid.Column="1" Content="Connect" Command="{Binding ConnectAddressCommand}" Margin="0"/>
+                </Grid>
+                <TextBlock Text="{Binding WirelessStatus}" Style="{StaticResource Body}" Margin="0,8,0,0"
+                           Visibility="{Binding WirelessStatus, Converter={StaticResource Show}}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Trusted phones -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Trusted phones" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8"
+                           Text="Only phones listed here are ever connected to without asking. Forgetting a phone removes the trust on this computer."/>
+                <ItemsControl ItemsSource="{Binding Trusted}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Forget" Style="{StaticResource DangerButton}" Margin="12,0,0,0"
+                                        Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

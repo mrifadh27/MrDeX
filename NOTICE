@@ -1,0 +1,15 @@
+MrDeX
+Copyright 2026 MrDeX contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+MrDeX is independent software. It is not made, endorsed or sponsored by Samsung Electronics. "DeX" and "Samsung" are
+trademarks of their respective owners; the name MrDeX only describes what the program does.
+
+MrDeX drives, and ships together with, the following separately licensed software. Their licences and notices are listed in
+THIRD_PARTY_NOTICES.md and must stay with every copy you pass on:
+
+  scrcpy (Genymobile / Romain Vimont) - Apache License 2.0 - https://github.com/Genymobile/scrcpy
+  QRCoder (Raffael Herrmann)          - MIT License
+  .NET runtime and WPF (Microsoft)    - MIT License
+  AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines, kotlinx.serialization - Apache License 2.0

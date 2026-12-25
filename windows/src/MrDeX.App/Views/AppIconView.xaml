@@ -1,0 +1,16 @@
+<UserControl x:Class="MrDeX.App.Views.AppIconView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root" Focusable="False" IsTabStop="False">
+    <Grid Width="{Binding Size, ElementName=Root}" Height="{Binding Size, ElementName=Root}">
+        <!-- shown while there is no icon: the first letter of the app's name -->
+        <Border CornerRadius="10" Background="{DynamicResource Accent}"
+                Visibility="{Binding Source, ElementName=Root, Converter={StaticResource Show}, ConverterParameter=invert}">
+            <Viewbox Margin="9">
+                <TextBlock Text="{Binding Label, ElementName=Root, Converter={StaticResource Initial}}"
+                           Foreground="{DynamicResource AccentText}" FontWeight="Bold"/>
+            </Viewbox>
+        </Border>
+        <Image Source="{Binding Source, ElementName=Root}" RenderOptions.BitmapScalingMode="HighQuality"/>
+    </Grid>
+</UserControl>

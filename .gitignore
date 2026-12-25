@@ -1,0 +1,41 @@
+# Signing keys and secrets: never commit these. Release signing keys belong in repository secrets (see SECURITY.md).
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+.env
+.env.*
+local.properties
+
+# Android / Gradle
+.gradle/
+build/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+!android/gradle/wrapper/gradle-wrapper.jar
+
+# .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+*.trx
+*.binlog
+build.log
+
+# Packaging output and the downloaded scrcpy bundle
+dist/
+streaming/bundle/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

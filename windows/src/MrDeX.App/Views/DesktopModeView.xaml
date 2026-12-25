@@ -1,0 +1,95 @@
+<UserControl x:Class="MrDeX.App.Views.DesktopModeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:MrDeX.App.Views">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="Desktop Mode" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="What this is" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0"
+                           Text="Desktop Mode opens apps on a separate virtual display of the phone, with a landscape size you choose. The phone's own screen keeps showing what it showed before. The apps still run on the phone, not on Windows; MrDeX shows them in windows on this computer and sends your keyboard and mouse to the right display."/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                           Text="It needs Android 11 or newer. Whether an app may open on a second display is up to Android and the app: some apps refuse or stay in portrait. Android does not let MrDeX resize or snap an app's window itself; you size the Windows window. Nothing on the phone is rooted or changed."/>
+                <TextBlock Text="{Binding SupportText}" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                <TextBlock Style="{StaticResource Warn}" Margin="0,6,0,0"
+                           Visibility="{Binding NeedsPairing, Converter={StaticResource Show}}"
+                           Text="Pair the phone's MrDeX app (Connect Device) to see the app list, taskbar names and icons. Without it you can still start Desktop Mode, but not open apps from here."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Display" Style="{StaticResource Heading}"/>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="460"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Size and density" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Column="1" Margin="0,4" ItemsSource="{Binding Sizes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Size}" AutomationProperties.Name="Desktop size"/>
+                    <TextBlock Grid.Row="1" Text="Layout" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,4"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,4" ItemsSource="{Binding Layouts}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Layout}" AutomationProperties.Name="Desktop layout"/>
+                </Grid>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                           Text="App windows is the most reliable: each app gets its own display and window. The shared desktop puts every app on one display; Android then decides how they share it. Changes apply the next time Desktop Mode starts. Video quality follows the preset chosen on Screen Mirroring."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Heading}"/>
+                <WrapPanel Margin="0,12,0,0">
+                    <Button Content="Start Desktop Mode" Style="{StaticResource AccentButton}" Command="{Binding StartCommand}"/>
+                    <Button Content="Open desktop launcher" Command="{Binding OpenLauncherCommand}"/>
+                    <Button Content="Choose an app…" Command="{Binding AppsCommand}"/>
+                    <Button Content="Stop Desktop Mode" Style="{StaticResource DangerButton}" Command="{Binding StopCommand}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"
+                           Text="The launcher is a window with a wallpaper, shortcuts for your favorite apps, and a taskbar with pinned and open apps."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Visibility="{Binding HasRunning, Converter={StaticResource Show}}">
+            <StackPanel>
+                <TextBlock Text="Open apps" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Running}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <v:AppIconView Source="{Binding Icon}" Label="{Binding Label}" Size="32"/>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Package}" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                                <WrapPanel Grid.Column="2">
+                                    <Button Content="Show / restore"
+                                            Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="Minimize"
+                                            Command="{Binding DataContext.MinimizeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="Close" Style="{StaticResource DangerButton}" Margin="0"
+                                            Command="{Binding DataContext.CloseAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </WrapPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

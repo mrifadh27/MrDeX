@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Windows Forms is used for one thing only: the notification-area icon (NotifyIcon). WPF has no equivalent. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>MrDeX.App</RootNamespace>
+    <AssemblyName>MrDeX</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\MrDeX.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <StartupObject>MrDeX.App.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Both WPF and Windows Forms define Application, MessageBox, Clipboard ...; only WPF's are used unqualified. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MrDeX.Core\MrDeX.Core.csproj" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\MrDeX.ico" />
+  </ItemGroup>
+
+  <!-- scrcpy, adb and the licence texts are copied next to the program by scripts/publish-windows.ps1 (see docs/ARCHITECTURE.md). -->
+</Project>

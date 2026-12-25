@@ -1,0 +1,529 @@
+{
+  "commit": [
+    {
+      "commitHex": "2a8e2d985ee4c1adbd8b95ccee685269cf5c7d5707350988e567dec6fa697cc0",
+      "nonceHex": "e0f5d528756fc4ff08935427ad65df76e4ebb9acd1f3057048fc2441c76a2296"
+    },
+    {
+      "commitHex": "6732639941dc62b7bd40e9df9d746f06c09449288780036a1a1fda5cccffc84f",
+      "nonceHex": "f77bc5bbeb582a896437512e59599ec85ddf5c8c1902aa3ae10dfa0bb2d6d54c"
+    }
+  ],
+  "constants": {
+    "defaultPort": 47653,
+    "frameTypes": {
+      "BYE": 10,
+      "DATA": 6,
+      "ERROR": 11,
+      "EVENT": 7,
+      "HELLO": 1,
+      "HELLO_OK": 2,
+      "PAIR": 3,
+      "PING": 8,
+      "PONG": 9,
+      "REQUEST": 4,
+      "RESPONSE": 5
+    },
+    "headerSize": 18,
+    "magic": 19800,
+    "maxPayload": 1048576
+  },
+  "dataChunks": [
+    {
+      "dataHex": "000102030405060708090a0b0c0d0e0f",
+      "offset": 0,
+      "payloadHex": "000000070000000000000000000102030405060708090a0b0c0d0e0f",
+      "transferId": 7
+    },
+    {
+      "dataHex": "ff",
+      "offset": 5368709120,
+      "payloadHex": "ffffffff0000000140000000ff",
+      "transferId": 4294967295
+    }
+  ],
+  "frames": [
+    {
+      "frameHex": "4d58010100000000005b00000000000000017b2270726f746f636f6c223a312c22726f6c65223a2277696e646f7773222c226e616d65223a224445534b544f502d54455354222c2261707056657273696f6e223a22312e302e30222c226d6f6465223a2273657373696f6e227d",
+      "name": "hello_seq1",
+      "payloadHex": "7b2270726f746f636f6c223a312c22726f6c65223a2277696e646f7773222c226e616d65223a224445534b544f502d54455354222c2261707056657273696f6e223a22312e302e30222c226d6f6465223a2273657373696f6e227d",
+      "seq": 1,
+      "type": 1
+    },
+    {
+      "frameHex": "4d58010400000000004200000000000000027b226964223a312c226f70223a2266696c65732e6c697374222c2261726773223a7b22726f6f744964223a22726f6f7431222c2270617468223a224443494d227d7d",
+      "name": "request_seq2",
+      "payloadHex": "7b226964223a312c226f70223a2266696c65732e6c697374222c2261726773223a7b22726f6f744964223a22726f6f7431222c2270617468223a224443494d227d7d",
+      "seq": 2,
+      "type": 4
+    },
+    {
+      "frameHex": "4d5801080000000000000000000000000003",
+      "name": "ping_empty_seq3",
+      "payloadHex": "",
+      "seq": 3,
+      "type": 8
+    },
+    {
+      "frameHex": "4d58010a00000000000201020304050607087b7d",
+      "name": "bye_large_seq",
+      "payloadHex": "7b7d",
+      "seq": 72623859790382856,
+      "type": 10
+    }
+  ],
+  "invalidFrames": [
+    {
+      "error": "bad_magic",
+      "expectedSeq": 1,
+      "hex": "414201010000000000000000000000000001",
+      "name": "bad_magic"
+    },
+    {
+      "error": "bad_version",
+      "expectedSeq": 1,
+      "hex": "4d5802010000000000000000000000000001",
+      "name": "bad_version"
+    },
+    {
+      "error": "bad_type",
+      "expectedSeq": 1,
+      "hex": "4d5801000000000000000000000000000001",
+      "name": "bad_type_zero"
+    },
+    {
+      "error": "bad_type",
+      "expectedSeq": 1,
+      "hex": "4d58010c0000000000000000000000000001",
+      "name": "bad_type_unknown"
+    },
+    {
+      "error": "bad_flags",
+      "expectedSeq": 1,
+      "hex": "4d5801080001000000000000000000000001",
+      "name": "bad_flags"
+    },
+    {
+      "error": "too_large",
+      "expectedSeq": 1,
+      "hex": "4d5801060000001000010000000000000001",
+      "name": "too_large_header_only"
+    },
+    {
+      "error": "bad_seq",
+      "expectedSeq": 2,
+      "hex": "4d5801080000000000000000000000000001",
+      "name": "bad_seq_replay"
+    },
+    {
+      "error": "bad_seq",
+      "expectedSeq": 1,
+      "hex": "4d5801080000000000000000000000000005",
+      "name": "bad_seq_skip"
+    },
+    {
+      "error": "truncated",
+      "expectedSeq": 1,
+      "hex": "4d580108000000000000",
+      "name": "truncated_header"
+    },
+    {
+      "error": "truncated",
+      "expectedSeq": 1,
+      "hex": "4d58010400000000000400000000000000016162",
+      "name": "truncated_payload"
+    }
+  ],
+  "packageNames": {
+    "invalid": [
+      "",
+      "com",
+      "com..x",
+      "1com.x",
+      "com.x;rm -rf /",
+      "com.x y",
+      "../x",
+      "com.x$",
+      ".com.x",
+      "com.x.",
+      "com.x\n",
+      "com.x\r\n",
+      "\ncom.x"
+    ],
+    "valid": [
+      "com.android.chrome",
+      "com.oneplus.camera",
+      "a.b",
+      "org.mozilla.firefox_beta",
+      "com.example.App2"
+    ]
+  },
+  "relativePaths": {
+    "invalid": [
+      "/abs",
+      "a//b",
+      "a/",
+      ".",
+      "..",
+      "../x",
+      "a/../b",
+      "a/./b",
+      "a\\b",
+      "a\u0000b",
+      "a\nb",
+      "x/\u202eevil.txt",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tab\there",
+      "del\u007fx"
+    ],
+    "valid": [
+      "",
+      "a",
+      "a/b/c.txt",
+      "DCIM/Camera/IMG_0001.jpg",
+      "na\u00efve/\u0444\u0430\u0439\u043b.txt",
+      " ..",
+      "dots.in.name.",
+      "a b/c d"
+    ]
+  },
+  "sas": [
+    {
+      "fpPcHex": "b6503279d6e9a72c65ae92d9cc9cd85e88ef456afbfaa1fb151a4755478a7896",
+      "fpPhHex": "d368cb92f3087c836695f07bca105f9c3ccaa8f8657473e02d077cbd901b4b1a",
+      "noncePcHex": "9c13476da93f347a9567f0dd0c64c29491d8f70014950299a927e8ce1472b4f7",
+      "noncePhHex": "cc6315456751480017bc3a7fe56c44bb942f69d082042e83f3b6f06e6c8c99d2",
+      "sas": "026674"
+    },
+    {
+      "fpPcHex": "0f4a68a62fbbf201c01c242ef22270330adf77fc118525fe34d8de670ced0948",
+      "fpPhHex": "a92c60bf6c20776885d5733546eda588b651f54d6ef114ee28ad40835909fcf1",
+      "noncePcHex": "09a7c8c14085ca6749f95a58d4b1e1ab4a70158411ee85d38ca43ef11db7d7c7",
+      "noncePhHex": "4c2a4ef1a54e96969c9a057e75416686aead701d90d263cd084542eb19bcd0a8",
+      "sas": "014096"
+    },
+    {
+      "fpPcHex": "636b54f51b6dbaaf63f12b973dca79dfd327dea1aa06666d164a04a5550aaa12",
+      "fpPhHex": "abf101442878462f21baffd2c92f7a3cc97a062062ea4cb0f6c0f3fc07e7efcf",
+      "noncePcHex": "5891b1c5dd82419ebc75c21cc0750cdc6185fbc32ebae3a5893f88c489ee50f4",
+      "noncePhHex": "b5ad93b2ace9f9606cdb8a0a5a1674db2ba09c904df04c083781d8f68f2bfa07",
+      "sas": "116476"
+    }
+  ],
+  "schemaSamples": {
+    "errorFrame": {
+      "invalid": [
+        {
+          "code": "weird",
+          "message": "x"
+        },
+        {
+          "code": "internal"
+        },
+        {
+          "code": "internal",
+          "detail": "extra",
+          "message": "x"
+        }
+      ],
+      "valid": [
+        {
+          "code": "untrusted",
+          "message": "This computer is not paired"
+        },
+        {
+          "code": "replay_or_reorder",
+          "message": "Bad sequence number"
+        }
+      ]
+    },
+    "event": {
+      "invalid": [
+        {
+          "event": "transfer.end",
+          "sha256": "short",
+          "transferId": 3
+        }
+      ],
+      "valid": [
+        {
+          "event": "transfer.end",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "transferId": 3
+        },
+        {
+          "event": "session.terminated",
+          "reason": "owner_request"
+        },
+        {
+          "code": "no_space",
+          "event": "transfer.error",
+          "message": "Storage full",
+          "transferId": 3
+        }
+      ]
+    },
+    "hello": {
+      "invalid": [
+        {
+          "appVersion": "1.0.0",
+          "mode": "session",
+          "name": "PC",
+          "protocol": 2,
+          "role": "windows"
+        },
+        {
+          "appVersion": "1.0.0",
+          "mode": "session",
+          "name": "",
+          "protocol": 1,
+          "role": "windows"
+        },
+        {
+          "appVersion": "1.0.0",
+          "mode": "admin",
+          "name": "PC",
+          "protocol": 1,
+          "role": "windows"
+        },
+        {
+          "appVersion": "1.0.0",
+          "extra": 1,
+          "mode": "session",
+          "name": "PC",
+          "protocol": 1,
+          "role": "windows"
+        }
+      ],
+      "valid": [
+        {
+          "appVersion": "1.0.0",
+          "mode": "session",
+          "name": "PC",
+          "protocol": 1,
+          "role": "windows"
+        },
+        {
+          "appVersion": "1.0.0",
+          "mode": "pair",
+          "name": "PC",
+          "protocol": 1,
+          "role": "windows"
+        }
+      ]
+    },
+    "helloOk": {
+      "invalid": [
+        {
+          "androidVersion": "16",
+          "appVersion": "1.0.0",
+          "capabilities": [
+            "root"
+          ],
+          "name": "x",
+          "protocol": 1,
+          "sdk": 36,
+          "serverTimeMs": 1
+        }
+      ],
+      "valid": [
+        {
+          "androidVersion": "16",
+          "appVersion": "1.0.0",
+          "capabilities": [
+            "files",
+            "apps",
+            "status"
+          ],
+          "name": "OnePlus CPH2653",
+          "protocol": 1,
+          "sdk": 36,
+          "serverTimeMs": 1766000000000
+        }
+      ]
+    },
+    "pair": {
+      "invalid": [
+        {
+          "commit": "abc",
+          "step": "commit"
+        },
+        {
+          "nonce": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+          "step": "nonce"
+        },
+        {
+          "accepted": "yes",
+          "step": "decision"
+        },
+        {
+          "step": "skip"
+        }
+      ],
+      "valid": [
+        {
+          "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "step": "commit"
+        },
+        {
+          "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "step": "nonce"
+        },
+        {
+          "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "step": "reveal"
+        },
+        {
+          "accepted": true,
+          "step": "decision"
+        },
+        {
+          "step": "done"
+        }
+      ]
+    },
+    "request": {
+      "invalid": [
+        {
+          "args": {},
+          "id": 0,
+          "op": "device.status"
+        },
+        {
+          "args": {
+            "cmd": "id"
+          },
+          "id": 1,
+          "op": "shell.exec"
+        },
+        {
+          "id": 1,
+          "op": "files.list"
+        }
+      ],
+      "valid": [
+        {
+          "args": {
+            "path": "",
+            "rootId": "r"
+          },
+          "id": 1,
+          "op": "files.list"
+        },
+        {
+          "args": {},
+          "id": 9,
+          "op": "device.status"
+        }
+      ]
+    },
+    "response": {
+      "invalid": [
+        {
+          "error": {
+            "code": "weird",
+            "message": "x"
+          },
+          "id": 1,
+          "ok": false
+        },
+        {
+          "id": 1,
+          "ok": true
+        }
+      ],
+      "valid": [
+        {
+          "id": 1,
+          "ok": true,
+          "result": {}
+        },
+        {
+          "error": {
+            "code": "not_found",
+            "message": "No such file"
+          },
+          "id": 1,
+          "ok": false
+        }
+      ]
+    }
+  },
+  "sha256": [
+    {
+      "hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputUtf8": ""
+    },
+    {
+      "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "inputUtf8": "abc"
+    },
+    {
+      "hex": "5c928e3c496ad29b820ec90a8f83b9d4dd3c0d8b056f560605a1ca06eec07e80",
+      "inputUtf8": "MrDeX"
+    }
+  ],
+  "version": 1,
+  "windowsNames": [
+    {
+      "input": "report.pdf",
+      "output": "report.pdf"
+    },
+    {
+      "input": "a<b>c.txt",
+      "output": "a_b_c.txt"
+    },
+    {
+      "input": "con",
+      "output": "_con"
+    },
+    {
+      "input": "CON.txt",
+      "output": "_CON.txt"
+    },
+    {
+      "input": "nul.tar.gz",
+      "output": "_nul.tar.gz"
+    },
+    {
+      "input": "trailing. . ",
+      "output": "trailing"
+    },
+    {
+      "input": "....",
+      "output": "_"
+    },
+    {
+      "input": "",
+      "output": "_"
+    },
+    {
+      "input": "a:b",
+      "output": "a_b"
+    },
+    {
+      "input": "COM1",
+      "output": "_COM1"
+    },
+    {
+      "input": "COM10",
+      "output": "COM10"
+    },
+    {
+      "input": "LPT9.log",
+      "output": "_LPT9.log"
+    },
+    {
+      "input": "evil\u202egpj.exe",
+      "output": "evil_gpj.exe"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.jpg",
+      "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.jpg"
+    },
+    {
+      "input": "tab\tname.txt",
+      "output": "tab_name.txt"
+    }
+  ]
+}

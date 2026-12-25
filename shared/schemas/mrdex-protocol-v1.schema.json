@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mrdex.invalid/schemas/mrdex-protocol-v1.schema.json",
+  "title": "MrDeX companion protocol v1 JSON payloads",
+  "description": "Payload schemas for JSON frames. Every object is closed (additionalProperties: false) so unknown fields are rejected rather than silently ignored.",
+  "$defs": {
+    "hex32": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "errorCode": {
+      "enum": [
+        "bad_request", "unsupported_op", "untrusted", "pairing_closed", "rate_limited",
+        "permission_denied", "not_found", "exists", "io_error", "no_space",
+        "hash_mismatch", "cancelled", "too_large", "replay_or_reorder", "internal"
+      ]
+    },
+    "errorFrame": {
+      "description": "Payload of an ERROR frame. The sender closes the connection right after it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "message": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "hello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "role", "name", "appVersion"],
+      "properties": {
+        "protocol": { "const": 1 },
+        "role": { "enum": ["windows"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "appVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$" },
+        "mode": { "enum": ["session", "pair"], "default": "session" }
+      }
+    },
+    "helloOk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "name", "androidVersion", "sdk", "appVersion", "serverTimeMs", "capabilities"],
+      "properties": {
+        "protocol": { "const": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "androidVersion": { "type": "string", "maxLength": 16 },
+        "sdk": { "type": "integer", "minimum": 29 },
+        "appVersion": { "type": "string", "maxLength": 32 },
+        "serverTimeMs": { "type": "integer", "minimum": 0 },
+        "capabilities": {
+          "type": "array",
+          "items": { "enum": ["files", "apps", "status"] },
+          "uniqueItems": true
+        }
+      }
+    },
+    "pair": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["step", "commit"],
+          "properties": { "step": { "const": "commit" }, "commit": { "$ref": "#/$defs/hex32" } } },
+        { "type": "object", "additionalProperties": false, "required": ["step", "nonce"],
+          "properties": { "step": { "const": "nonce" }, "nonce": { "$ref": "#/$defs/hex32" } } },
+        { "type": "object", "additionalProperties": false, "required": ["step", "nonce"],
+          "properties": { "step": { "const": "reveal" }, "nonce": { "$ref": "#/$defs/hex32" } } },
+        { "type": "object", "additionalProperties": false, "required": ["step", "accepted"],
+          "properties": { "step": { "const": "decision" }, "accepted": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["step"],
+          "properties": { "step": { "const": "done" } } }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "op", "args"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "op": {
+          "enum": [
+            "device.status", "apps.list", "apps.icon",
+            "files.roots", "files.list", "files.search", "files.thumbnail",
+            "files.mkdir", "files.rename", "files.delete", "files.copy", "files.move",
+            "files.read", "files.write", "files.finish", "files.abort",
+            "session.info", "session.end"
+          ]
+        },
+        "args": { "type": "object" }
+      }
+    },
+    "response": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["id", "ok", "result"],
+          "properties": { "id": { "type": "integer", "minimum": 1 }, "ok": { "const": true },
+                          "result": { "type": "object" } } },
+        { "type": "object", "additionalProperties": false, "required": ["id", "ok", "error"],
+          "properties": {
+            "id": { "type": "integer", "minimum": 0 }, "ok": { "const": false },
+            "error": { "type": "object", "additionalProperties": false, "required": ["code", "message"],
+                       "properties": { "code": { "$ref": "#/$defs/errorCode" },
+                                       "message": { "type": "string", "maxLength": 200 } } } } }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["event", "transferId", "sha256"],
+          "properties": { "event": { "const": "transfer.end" },
+                          "transferId": { "type": "integer", "minimum": 1 },
+                          "sha256": { "$ref": "#/$defs/hex32" } } },
+        { "type": "object", "additionalProperties": false, "required": ["event", "reason"],
+          "properties": { "event": { "const": "session.terminated" },
+                          "reason": { "enum": ["owner_request", "service_stopped", "trust_revoked", "idle_timeout"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["event", "transferId", "code", "message"],
+          "properties": { "event": { "const": "transfer.error" },
+                          "transferId": { "type": "integer", "minimum": 1 },
+                          "code": { "$ref": "#/$defs/errorCode" },
+                          "message": { "type": "string", "maxLength": 200 } } }
+      ]
+    },
+    "fileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "isDir", "size", "modifiedMs"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "path": { "type": "string" },
+        "isDir": { "type": "boolean" },
+        "size": { "type": "integer", "minimum": 0 },
+        "modifiedMs": { "type": "integer", "minimum": 0 },
+        "mime": { "type": "string" }
+      }
+    },
+    "appEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "label", "versionName", "versionCode", "systemApp"],
+      "properties": {
+        "package": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$" },
+        "label": { "type": "string" },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer" },
+        "category": { "type": "string" },
+        "systemApp": { "type": "boolean" }
+      }
+    }
+  }
+}

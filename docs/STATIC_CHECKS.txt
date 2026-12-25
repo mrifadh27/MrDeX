@@ -1,0 +1,34 @@
+Static checks run on 2026-12-25 in the preparation sandbox (no compiler, no tests run). Output copied from the terminal.
+
+$ python3 shared/protocol/gen_vectors.py --check
+OK
+
+$ syntax_check.py android      (Kotlin + XML parse, internal imports)
+kotlin files parsed: 54
+xml files parsed: 9
+unresolved internal imports: 0
+
+$ cs_check.py windows          (C# parse)
+C# files parsed: 87, with problems: 0
+
+$ xaml_check.py windows        (XAML well-formedness, bindings, resources, handlers)
+XAML files: 19, resource keys: 29, problems: 0
+
+$ vm_binding_check.py windows  (view bindings exist on view-models)
+views checked: 13, problems: 0
+
+$ xref_check.py windows/src    (service member cross-references)
+problems: 0
+
+$ python3 scripts/verify-action-pins.py --remote
+workflow files: 6, uses: lines checked: 46, problems: 0 (remote verified)
+
+$ YAML parse of .github/workflows/*.yml and dependabot.yml
+parsed 7 files
+
+$ JSON parse
+ok streaming/scrcpy.lock.json
+ok shared/protocol/test-vectors.json
+ok shared/schemas/mrdex-protocol-v1.schema.json
+
+NOT run (impossible here): dotnet build/test, gradle build/test/lint, PowerShell, Inno Setup, any emulator or phone.

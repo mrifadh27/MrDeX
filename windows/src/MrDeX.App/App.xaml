@@ -1,0 +1,19 @@
+<Application x:Class="MrDeX.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:MrDeX.App.Infrastructure"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The theme must stay first: ThemeManager swaps this dictionary. -->
+                <ResourceDictionary Source="Themes/Light.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+                <ResourceDictionary Source="Views/Templates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <inf:InvertBoolConverter x:Key="InvertBool"/>
+            <inf:ShowWhenPresentConverter x:Key="Show"/>
+            <inf:InitialConverter x:Key="Initial"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

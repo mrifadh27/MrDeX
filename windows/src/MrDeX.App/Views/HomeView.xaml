@@ -1,0 +1,74 @@
+<UserControl x:Class="MrDeX.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="Home" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding Headline}" Style="{StaticResource Heading}" FontSize="20"/>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,10,0,0"
+                           Visibility="{Binding Message, Converter={StaticResource Show}}"/>
+                <TextBlock Text="{Binding Problem}" Style="{StaticResource Warn}" Margin="0,6,0,0"
+                           Visibility="{Binding Problem, Converter={StaticResource Show}}"/>
+
+                <WrapPanel Margin="0,14,0,0" Visibility="{Binding HasStatus, Converter={StaticResource Show}}">
+                    <Border Style="{StaticResource Card}" Margin="0,0,10,10" Padding="12,8" Background="{DynamicResource SurfaceAlt}">
+                        <TextBlock Text="{Binding BatteryText}" Style="{StaticResource Body}"/>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,10,10" Padding="12,8" Background="{DynamicResource SurfaceAlt}">
+                        <TextBlock Text="{Binding TemperatureText}" Style="{StaticResource Body}"/>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,10,10" Padding="12,8" Background="{DynamicResource SurfaceAlt}">
+                        <TextBlock Text="{Binding StorageText}" Style="{StaticResource Body}"/>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,10,10" Padding="12,8" Background="{DynamicResource SurfaceAlt}">
+                        <TextBlock Text="{Binding NetworkText}" Style="{StaticResource Body}"/>
+                    </Border>
+                </WrapPanel>
+
+                <WrapPanel Margin="0,14,0,0">
+                    <Button Content="Start mirroring" Style="{StaticResource AccentButton}" Command="{Binding StartMirroringCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Desktop Mode" Command="{Binding DesktopCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Applications" Command="{Binding AppsCommand}" Margin="0,0,8,8"/>
+                    <Button Content="File Manager" Command="{Binding FilesCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Connect Device" Command="{Binding ConnectCommand}" Margin="0,0,8,8"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Setup" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Setup}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource StatusGlyph}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Body}"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"
+                                               Visibility="{Binding Detail, Converter={StaticResource Show}}"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Running now" Style="{StaticResource Heading}" Margin="0,0,0,6"/>
+                <TextBlock Text="{Binding ActivityText}" Style="{StaticResource Body}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                           Text="While something runs, the status bar below always shows it, and End all sessions stops everything at once."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,58 @@
+<UserControl x:Class="MrDeX.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+        <TextBlock Text="About" Style="{StaticResource Title}" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="../Assets/logo.png" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="MrDeX" Style="{StaticResource Title}"/>
+                        <TextBlock Text="{Binding VersionText}" Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" TextWrapping="Wrap"
+                           Text="MrDeX gives an Android phone a desktop experience on Windows: mirroring, a separate desktop display for apps, an app launcher, and file transfer. The phone does the processing; this program shows the result and sends your keyboard and mouse."/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                           Text="Free and open source under the Apache License 2.0. No ads, no tracking, no telemetry."/>
+                <WrapPanel Margin="0,10,0,0">
+                    <Button Content="License" Command="{Binding OpenLicenseCommand}"/>
+                    <Button Content="Third-party notices" Command="{Binding OpenNoticesCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Built on" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding ScrcpyText}" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Text="Screen mirroring, the virtual display and input forwarding are done by scrcpy (Apache License 2.0), which also brings adb from Google's Android SDK Platform-Tools, FFmpeg and SDL. MrDeX is not made by or affiliated with the scrcpy authors or Google. QR codes are drawn with QRCoder (MIT)."/>
+                <Button Content="scrcpy on GitHub" Command="{Binding OpenScrcpyCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Trademarks" Style="{StaticResource Heading}"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Samsung DeX is a trademark of Samsung Electronics Co., Ltd. MrDeX is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Samsung, and it does not use Samsung's artwork. Android is a trademark of Google LLC; Windows is a trademark of Microsoft Corporation."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Not available in this version" Style="{StaticResource Heading}"/>
+                <ItemsControl ItemsSource="{Binding NotYetAvailable}" Margin="0,6,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,2"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
