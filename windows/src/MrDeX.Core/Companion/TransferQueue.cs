@@ -466,7 +466,9 @@ public sealed class TransferQueue
         }
 
         ActivityChanged?.Invoke();
-        _ = Task.Run(() => RunAsync(job, cts));
+        // Ask for the slot here, in call order: SemaphoreSlim hands slots out first come, first served, so queued jobs run in the order they were added.
+        var slot = _slots.WaitAsync(cts.Token);
+        _ = Task.Run(() => RunAsync(job, cts, slot));
     }
 
     private void End()
@@ -482,13 +484,13 @@ public sealed class TransferQueue
         ActivityChanged?.Invoke();
     }
 
-    private async Task RunAsync(TransferJob job, CancellationTokenSource cts)
+    private async Task RunAsync(TransferJob job, CancellationTokenSource cts, Task slot)
     {
         var token = cts.Token;
         var acquired = false;
         try
         {
-            await _slots.WaitAsync(token).ConfigureAwait(false);
+            await slot.ConfigureAwait(false);
             acquired = true;
             job.MarkRunning();
             var meter = new SpeedMeter(_clock);
