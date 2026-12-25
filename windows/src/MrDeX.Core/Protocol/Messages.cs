@@ -70,7 +70,6 @@ public static class Wire
         PropertyNameCaseInsensitive = false,
         NumberHandling = JsonNumberHandling.Strict, // "1" is not a number
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        RespectRequiredProperties = true,
         RespectNullableAnnotations = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         WriteIndented = false,
