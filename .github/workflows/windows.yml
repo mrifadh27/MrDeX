@@ -126,9 +126,11 @@ jobs:
       - name: Checksums of the CI packages
         shell: pwsh
         run: |
-          Get-ChildItem dist -File | ForEach-Object {
+          # Collect the lines first: piping straight into dist/SHA256SUMS.txt would try to hash the file being written.
+          $lines = @(Get-ChildItem dist -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
               "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
-          } | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
+          })
+          $lines | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
           Get-Content dist/SHA256SUMS.txt
 
       - name: Upload test results
