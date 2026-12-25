@@ -3,7 +3,13 @@ package com.mrdex.companion.protocol
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.StructureKind
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 @Serializable
 data class Hello(
@@ -56,9 +62,30 @@ object Wire {
     }
 
     fun <T> decode(serializer: KSerializer<T>, payload: ByteArray): T = try {
-        json.decodeFromString(serializer, payload.toString(Charsets.UTF_8))
+        // kotlinx.serialization accepts "1" where a number is expected; the protocol does not ("1" is not a number).
+        val tree = json.parseToJsonElement(payload.toString(Charsets.UTF_8))
+        rejectQuotedNumbers(serializer.descriptor, tree)
+        json.decodeFromJsonElement(serializer, tree)
     } catch (e: IllegalArgumentException) { // SerializationException extends IllegalArgumentException
         throw ProtocolException("bad_request", "Malformed message")
+    }
+
+    private fun rejectQuotedNumbers(descriptor: SerialDescriptor, element: JsonElement) {
+        when (descriptor.kind) {
+            PrimitiveKind.BYTE, PrimitiveKind.SHORT, PrimitiveKind.INT, PrimitiveKind.LONG,
+            PrimitiveKind.FLOAT, PrimitiveKind.DOUBLE ->
+                if (element is JsonPrimitive && element.isString) throw ProtocolException("bad_request", "Malformed message")
+            StructureKind.CLASS -> if (element is JsonObject) {
+                for ((name, value) in element) {
+                    val index = descriptor.getElementIndex(name)
+                    if (index >= 0) rejectQuotedNumbers(descriptor.getElementDescriptor(index), value)
+                }
+            }
+            StructureKind.LIST -> if (element is JsonArray && descriptor.elementsCount > 0) {
+                for (item in element) rejectQuotedNumbers(descriptor.getElementDescriptor(0), item)
+            }
+            else -> Unit
+        }
     }
 
     fun <T> encode(serializer: KSerializer<T>, value: T): ByteArray =
