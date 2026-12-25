@@ -358,7 +358,8 @@ public sealed class SessionTests : IAsyncLifetime
         CloseGate();
         var queue = NewQueue(maxParallel: 1);
         var jobs = Enumerable.Range(0, 3).Select(i => queue.EnqueueDownload(Download($"f{i}.bin"))).ToArray();
-        await WaitUntilAsync(() => jobs[0].State == TransferState.Running);
+        // Jobs start on pool threads, so which one gets the single slot first is not guaranteed; any one of them will do.
+        await WaitUntilAsync(() => jobs.Any(j => j.State == TransferState.Running));
 
         queue.CancelAll();
         await WaitIdleAsync(queue);
