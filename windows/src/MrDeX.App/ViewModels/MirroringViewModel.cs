@@ -4,6 +4,9 @@ using MrDeX.App.Infrastructure;
 using MrDeX.App.Services;
 using MrDeX.Core.Scrcpy;
 
+// System.Windows.Input also defines InputMode (WPF input-method API); we mean the scrcpy one.
+using InputMode = MrDeX.Core.Scrcpy.InputMode;
+
 namespace MrDeX.App.ViewModels;
 
 public sealed class MirroringViewModel : PageViewModel
