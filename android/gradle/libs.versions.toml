@@ -3,7 +3,7 @@
 # combination the DSL in this repository was written against. Upgrading to AGP 9 is a
 # tracked follow-up; Dependabot is configured to propose it.
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 kotlin = "2.2.21"
 composeBom = "2025.12.01"
 coreKtx = "1.17.0"
